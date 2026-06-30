@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="moonlight">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#05060f" />
+<title>One Saturday, Just You &amp; Me</title>
+<meta name="description" content="A tiny universe made for two." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- Fonts via CDN are the only external dependency, per the brief. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&family=Caveat:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<!-- ===== Ambient canvas layers (stars, particles, theme atmosphere) ===== -->
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- ===== Custom glowing-star cursor ===== -->
+<div id="cursor" aria-hidden="true"></div>
+
+<!-- ===== Skip / accessibility live region ===== -->
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<!-- ===== Floating control dock (music + theme) ===== -->
+<div id="dock" class="dock" role="region" aria-label="Atmosphere controls">
+  <button id="musicToggle" class="dock__btn" aria-label="Play ambience" aria-pressed="false">
+    <span class="dock__icon" data-icon="sound">♪</span>
+  </button>
+  <div class="dock__panel" id="musicPanel" hidden>
+    <p class="dock__title">Ambience</p>
+    <div class="dock__chips" role="group" aria-label="Choose a sound">
+      <button class="chip" data-sound="piano">🌙 Piano</button>
+      <button class="chip" data-sound="rain">🌧 Rain</button>
+      <button class="chip" data-sound="ocean">🌊 Ocean</button>
+      <button class="chip" data-sound="forest">🌲 Forest</button>
+      <button class="chip" data-sound="lofi">🎵 Lo-fi</button>
+    </div>
+    <label class="dock__vol">
+      <span>Volume</span>
+      <input id="vol" type="range" min="0" max="100" value="55" aria-label="Volume" />
+    </label>
+  </div>
+
+  <button id="themeToggle" class="dock__btn" aria-label="Change theme" aria-expanded="false">
+    <span class="dock__icon">◐</span>
+  </button>
+  <div class="dock__panel dock__panel--theme" id="themePanel" hidden>
+    <p class="dock__title">Theme</p>
+    <div class="dock__chips" role="group" aria-label="Choose a theme">
+      <button class="chip" data-theme="moonlight">🌙 Moonlight</button>
+      <button class="chip" data-theme="galaxy">🌌 Galaxy</button>
+      <button class="chip" data-theme="sunset">🌅 Sunset</button>
+      <button class="chip" data-theme="rainy">🌧 Rainy</button>
+      <button class="chip" data-theme="aurora">🌊 Aurora</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Progress dots ===== -->
+<nav id="progress" class="progress" aria-label="Chapter progress"></nav>
+
+<main id="stage" class="stage">
+
+  <!-- ========== CHAPTER 1 — The Universe Waits ========== -->
+  <section class="chapter is-active" id="ch1" data-chapter="1">
+    <div class="ch1__moon" id="moon" role="button" tabindex="0" aria-label="The moon"></div>
+    <div class="ch1__lines" id="ch1lines"></div>
+    <button class="cta cta--hidden" id="beginBtn">Begin our little adventure</button>
+  </section>
+
+  <!-- ========== CHAPTER 2 — Different Skies ========== -->
+  <section class="chapter" id="ch2" data-chapter="2" hidden>
+    <canvas id="skiesCanvas" class="fill-canvas" aria-hidden="true"></canvas>
+    <div class="ch2__caption" id="ch2cap"></div>
+    <button class="cta" data-next="3">Keep going</button>
+  </section>
+
+  <!-- ========== CHAPTER 3 — Floating Memories ========== -->
+  <section class="chapter" id="ch3" data-chapter="3" hidden>
+    <h2 class="chapter__title">Floating memories</h2>
+    <p class="chapter__sub">Touch the ones that glow.</p>
+    <div class="orbs" id="orbs" aria-label="Memory orbs"></div>
+    <div class="memory-pop" id="memPop" hidden role="dialog" aria-live="polite">
+      <p id="memText"></p>
+    </div>
+    <button class="cta" data-next="4">Read what I wrote you</button>
+  </section>
+
+  <!-- ========== CHAPTER 4 — The Letter ========== -->
+  <section class="chapter" id="ch4" data-chapter="4" hidden>
+    <div class="plane" id="plane" aria-hidden="true"></div>
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the letter" hidden>
+      <div class="envelope__flap"></div>
+      <div class="envelope__body"></div>
+      <span class="envelope__hint">tap to open</span>
+    </div>
+    <article class="letter" id="letter" hidden>
+      <div class="letter__paper">
+        <p class="letter__lines" id="letterLines"></p>
+      </div>
+      <button class="cta" id="letterNext" data-next="5" hidden>Yes, let's plan it</button>
+    </article>
+  </section>
+
+  <!-- ========== CHAPTER 5 — Build Our Date ========== -->
+  <section class="chapter chapter--scroll" id="ch5" data-chapter="5" hidden>
+    <h2 class="chapter__title">Build our Saturday</h2>
+    <p class="chapter__sub">Pick what we'll do, screen to screen. Each choice lights up the sky.</p>
+    <div id="builder" class="builder"></div>
+
+    <div class="timepicker" id="timepicker">
+      <h3 class="timepicker__title">Steal which hour?</h3>
+      <p class="timepicker__hint">Drag the orbit to choose.</p>
+      <canvas id="clockCanvas" width="320" height="320" aria-label="Time selector"></canvas>
+      <p class="timepicker__readout"><span id="timeReadout">7:00 PM</span></p>
+    </div>
+
+    <button class="cta" id="toPromises" data-next="6">Lock it in</button>
+  </section>
+
+  <!-- ========== CHAPTER 6 — Tiny Promises ========== -->
+  <section class="chapter" id="ch6" data-chapter="6" hidden>
+    <h2 class="chapter__title">Tiny promises</h2>
+    <div class="promises" id="promises"></div>
+    <button class="cta" id="toFinal" data-next="7" hidden>One last thing</button>
+  </section>
+
+  <!-- ========== CHAPTER 7 — The Final Question ========== -->
+  <section class="chapter" id="ch7" data-chapter="7" hidden>
+    <h2 class="final__q" id="finalQ">Will you go on this Saturday date with me?</h2>
+    <div class="final__btns" id="finalBtns">
+      <button class="cta cta--yes" id="yesBtn">❤️ Absolutely</button>
+      <button class="cta cta--ghost" id="convinceBtn">🤍 Convince me</button>
+    </div>
+  </section>
+
+  <!-- ========== CHAPTER 8 — Acceptance + Ticket + Countdown ========== -->
+  <section class="chapter chapter--scroll" id="ch8" data-chapter="8" hidden>
+    <h2 class="accept__head" id="acceptHead">Best decision ever ❤️</h2>
+
+    <div class="ticket" id="ticket">
+      <canvas id="ticketCanvas" width="820" height="360" aria-label="Your Saturday date ticket"></canvas>
+    </div>
+    <button class="cta" id="downloadTicket">Download my ticket</button>
+
+    <div class="countdown" id="countdown" aria-live="off">
+      <p class="countdown__label">Our Saturday begins in</p>
+      <div class="countdown__grid">
+        <div class="cd"><span id="cdD">00</span><small>days</small></div>
+        <div class="cd"><span id="cdH">00</span><small>hours</small></div>
+        <div class="cd"><span id="cdM">00</span><small>minutes</small></div>
+        <div class="cd"><span id="cdS">00</span><small>seconds</small></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== Generic toast for easter eggs / popups ===== -->
+<div id="toast" class="toast" hidden></div>
+
+<!-- ===== Reduced-motion notice + start gate (audio needs a gesture) ===== -->
+<noscript><p style="color:#fff;text-align:center;padding:2rem">This experience needs JavaScript. ❤️</p></noscript>
+
+<script src="script.js" defer></script>
+</body>
+</html>
